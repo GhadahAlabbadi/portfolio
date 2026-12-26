@@ -18,7 +18,7 @@ My personal portfolio website, built with Django.
 
 The site has no database. To change any text, edit `pages/content.py`.
 
-The contact form opens the visitor's email app with the message ready to send to my email address.
+The contact form sends messages straight to my email through Web3Forms (the access key is in `pages/content.py`).
 
 ## Run it locally (Windows PowerShell)
 
@@ -38,15 +38,27 @@ If PowerShell blocks the activate script, run this once and try again:
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-## Deploy on Render
+## Deploy on Render (static site)
 
-1. Push the project to a GitHub repository.
-2. In Render, choose **New > Blueprint** and select the repository. Render reads `render.yaml`.
-   Or choose **New > Web Service** and set:
-   - Build command: `bash build.sh`
-   - Start command: `gunicorn config.wsgi:application`
-   - Environment variables: `PYTHON_VERSION` = `3.12.7`, `DEBUG` = `False`, `SECRET_KEY` = a long random value
-3. Render adds its own address to the allowed hosts automatically. For a custom domain, add it to `ALLOWED_HOSTS` as a comma-separated environment variable.
+The site is published as a Render **static site**, so it never sleeps and opens instantly.
+`build_static.py` renders every page with Django into the `dist` folder.
+
+In Render, choose **New > Static Site**, select the repository and set:
+
+- Build command: `pip install -r requirements.txt && python build_static.py`
+- Publish directory: `dist`
+- Environment variable: `PYTHON_VERSION` = `3.12.7`
+
+Every push to `main` rebuilds the site. Missing pages show `404.html`.
+
+To check the static version locally:
+
+```powershell
+python build_static.py
+python -m http.server 8080 --directory dist
+```
+
+Then open http://127.0.0.1:8080/
 
 ## Credits
 
