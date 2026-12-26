@@ -1,14 +1,10 @@
+# Render static site: built once per push, served instantly, never sleeps.
 services:
   - type: web
     name: ghadah-portfolio
-    runtime: python
-    plan: free
-    buildCommand: "bash build.sh"
-    startCommand: "gunicorn config.wsgi:application"
+    runtime: static
+    buildCommand: "pip install -r requirements.txt && python build_static.py"
+    staticPublishPath: dist
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
-      - key: DEBUG
-        value: "False"
-      - key: SECRET_KEY
-        generateValue: true
